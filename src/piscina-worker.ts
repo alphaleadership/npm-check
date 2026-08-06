@@ -2,7 +2,7 @@ import "dotenv/config";
 import semver from "semver";
 import { fetchPackument, type Packument } from "./lib/fetch-packument.ts";
 import { sendCombinedScriptAlertNotifications, type Alert } from "./lib/notifications.ts";
-import { calculateSuspicionScore } from "./lib/suspicion.ts";
+import { calculateSuspicionScore, extractEnvVars } from "./lib/suspicion.ts";
 import { saveFinding, updateFindingIssueStatus, type Finding, getFindings } from "./lib/db.ts";
 import { getConfig } from "./lib/config-db.ts";
 import { savePendingTask, removePendingTask,getPendingTasks } from "./lib/pending-db.ts";
@@ -168,8 +168,10 @@ export default async function processPackage(actual: PackageJobData): Promise<vo
         if (alerts.length > 0) {
           const prevTxt = previous ? ` (prev: ${previous})` : " (first publish / unknown prev)";
           for (const alert of alerts) {
+            const envs = extractEnvVars(alert.latestCmd);
+            const envsText = envs.length > 0 ? ` (Targeted Env Vars: ${envs.join(", ")})` : "";
             process.stdout.write(
-              `[${nowIso()}] 🚨 MALICIOUS PACKAGE DETECTED (Score: ${alert.suspicionScore}): ${alert.scriptType} ${alert.action}: ${actual.packageName}@${latest}${prevTxt} (Published: ${publishDate ?? "unknown"})\n` +
+              `[${nowIso()}] 🚨 MALICIOUS PACKAGE DETECTED (Score: ${alert.suspicionScore}): ${alert.scriptType} ${alert.action}: ${actual.packageName}@${latest}${prevTxt} (Published: ${publishDate ?? "unknown"})${envsText}\n` +
                 (alert.action === "added"
                   ? `  ${alert.scriptType}: ${JSON.stringify(alert.latestCmd)}\n`
                   : `  Previous ${alert.scriptType}: ${JSON.stringify(alert.prevCmd)}\n` +
@@ -178,7 +180,6 @@ export default async function processPackage(actual: PackageJobData): Promise<vo
           }
 
           // Save findings to db.json
-
           for (const alert of alerts) {
             const finding: Finding = {
               packageName: actual.packageName,
@@ -190,6 +191,7 @@ export default async function processPackage(actual: PackageJobData): Promise<vo
               issuesend: false,
               suspicionScore: alert.suspicionScore,
               publishDate,
+              envVars: extractEnvVars(alert.latestCmd),
             };
             await saveFinding(finding);
           }

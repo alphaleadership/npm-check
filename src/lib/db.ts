@@ -12,6 +12,7 @@ export interface Finding {
   issuesend?: boolean;
   suspicionScore?: number;
   publishDate?: string | null;
+  envVars?: string[];
 }
 
 const db = new Db<Finding>(DB_PATH);

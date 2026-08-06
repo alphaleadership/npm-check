@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { calculateSuspicionScore } from '../src/lib/suspicion.ts';
+import { calculateSuspicionScore, extractEnvVars } from '../src/lib/suspicion.ts';
 
 describe('calculateSuspicionScore', () => {
   it('should return 0 for empty or safe commands', () => {
@@ -30,3 +30,30 @@ describe('calculateSuspicionScore', () => {
     expect(calculateSuspicionScore('ls ~/.ssh/')).toBeGreaterThanOrEqual(10);
   });
 });
+
+describe('extractEnvVars', () => {
+  it('should return empty array when no env vars are present', () => {
+    expect(extractEnvVars('echo "hello world"')).toEqual([]);
+    expect(extractEnvVars('')).toEqual([]);
+  });
+
+  it('should extract Unix style env vars', () => {
+    expect(extractEnvVars('echo $USER')).toEqual(['USER']);
+    expect(extractEnvVars('echo ${DATABASE_URL}')).toEqual(['DATABASE_URL']);
+    expect(extractEnvVars('export TOKEN=$GH_TOKEN; echo $USER')).toEqual(['GH_TOKEN', 'USER']);
+  });
+
+  it('should extract Node style env vars', () => {
+    expect(extractEnvVars('const k = process.env.API_KEY;')).toEqual(['API_KEY']);
+    expect(extractEnvVars('const url = process.env["DB_URI"] || process.env[\'FALLBACK_URL\'];')).toEqual(['DB_URI', 'FALLBACK_URL']);
+  });
+
+  it('should extract Windows style env vars', () => {
+    expect(extractEnvVars('echo %USERNAME%')).toEqual(['USERNAME']);
+  });
+
+  it('should handle duplicate env vars', () => {
+    expect(extractEnvVars('echo $USER && echo $USER')).toEqual(['USER']);
+  });
+});
+

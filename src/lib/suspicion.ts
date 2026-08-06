@@ -32,3 +32,39 @@ export function calculateSuspicionScore(cmd: string): number {
 
   return score;
 }
+
+export function extractEnvVars(cmd: string): string[] {
+  if (!cmd) return [];
+  const envVars = new Set<string>();
+
+  // Unix/Bash style: $VAR or ${VAR}
+  const unixRegex = /\$([a-zA-Z_][a-zA-Z0-9_]*)/g;
+  const unixBraceRegex = /\$\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g;
+  
+  // Node.js style: process.env.VAR or process.env['VAR']
+  const nodeDotRegex = /process\.env\.([a-zA-Z_][a-zA-Z0-9_]*)/g;
+  const nodeBracketRegex = /process\.env\[['"]([a-zA-Z_][a-zA-Z0-9_]*)['"]\]/g;
+  
+  // Windows style: %VAR%
+  const winRegex = /%([a-zA-Z_][a-zA-Z0-9_]*)%/g;
+
+  let match;
+  while ((match = unixRegex.exec(cmd)) !== null) {
+    envVars.add(match[1]);
+  }
+  while ((match = unixBraceRegex.exec(cmd)) !== null) {
+    envVars.add(match[1]);
+  }
+  while ((match = nodeDotRegex.exec(cmd)) !== null) {
+    envVars.add(match[1]);
+  }
+  while ((match = nodeBracketRegex.exec(cmd)) !== null) {
+    envVars.add(match[1]);
+  }
+  while ((match = winRegex.exec(cmd)) !== null) {
+    envVars.add(match[1]);
+  }
+
+  return Array.from(envVars);
+}
+
