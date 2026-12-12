@@ -101,7 +101,7 @@ app.get("/api/stats", (_req, res) => {
 app.get("/", (_req, res) => {
   res.type("html").send(`<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>npm-scan dashboard</title>
-<meta http-equiv="refresh" content="15">
+
 <style>
 body{font-family:system-ui,sans-serif;background:#0f1115;color:#e6e6e6;margin:0;padding:24px}
 h1{font-size:1.4em} .cards{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}
@@ -125,10 +125,11 @@ code{background:#0b0d10;padding:2px 6px;border-radius:4px;font-size:.8em;word-br
 <script>
 function scoreColor(s){return s>=20?'#b60205':s>=15?'#d73a49':s>=10?'#f0b429':'#28a745';}
 async function load(){
+  try{
   const r = await fetch('/api/stats'); const d = await r.json();
   document.getElementById('meta').textContent =
     d.total+' findings · '+d.packages+' packages · dernier publish traité: '+(d.lastPublishDate||'—')+
-    ' · ~'+d.ratePerMin+' pkg/min · généré '+d.generatedAt.slice(11,19)+'Z';
+    ' · ~'+d.ratePerMin+' pkg/min · généré '+d.generatedAt.slice(11,19)+'Z · MAJ OK';
   document.getElementById('cards').innerHTML =
     '<div class="card"><b>'+d.total+'</b><span>findings</span></div>'+
     '<div class="card"><b>'+d.packages+'</b><span>packages uniques</span></div>'+
@@ -136,12 +137,18 @@ async function load(){
     '<div class="card"><b>~'+d.ratePerMin+'/min</b><span>vitesse</span></div>';
   document.getElementById('fams').innerHTML = Object.entries(d.byFamily)
     .map(([k,v])=>'<span class="fam">'+k+' : <b>'+v+'</b></span>').join('');
+  document.getElementById('meta').style.color='';
   document.querySelector('#tbl tbody').innerHTML = d.top.map(f=>
     '<tr><td><span class="s" style="background:'+scoreColor(f.score)+'">'+f.score+'</span></td>'+
     '<td><code>'+f.packageName+'@'+f.version+'</code></td><td>'+f.scriptType+'</td>'+
     '<td>'+f.family+'</td><td>'+f.date+'</td><td><code>'+f.snippet.replace(/</g,'&lt;')+'</code></td></tr>').join('');
 }
-load(); setInterval(load, 5000);
+load(); setInterval(load, 3000);
+  } catch(e) {
+    document.getElementById('meta').textContent = 'connexion perdue, nouvelle tentative dans 3s…';
+    document.getElementById('meta').style.color = '#d73a49';
+  }
+}
 </script></body></html>`);
 });
 
