@@ -81,6 +81,75 @@ export async function sendDiscordNotification(
   );
 }
 
+export interface IssueDetails {
+  packageName: string;
+  packageVersion: string;
+  scriptType: string;
+  scriptContent: string;
+  suspicionScore: number;
+  previousVersion?: string | null;
+  previousScriptContent?: string | null;
+  publishDate?: string | null;
+  author?: string | null;
+  matches?: string[];
+  envVars?: string[];
+}
+
+function mdCode(s: string): string {
+  // Prevent breaking out of the fenced block
+  return s.replace(/```/g, "'''");
+}
+
+export function buildIssueBody(d: IssueDetails): string {
+  const isChanged = d.previousScriptContent != null;
+  const npmUrl = `https://www.npmjs.com/package/${encodeURIComponent(d.packageName)}/v/${encodeURIComponent(d.packageVersion)}`;
+  const lines: string[] = [];
+  lines.push(`## 🚨 Potential malicious lifecycle script`);
+  lines.push("");
+  lines.push(`- **Package:** [\`${d.packageName}@${d.packageVersion}\`](${npmUrl})`);
+  lines.push(`- **Script:** \`${d.scriptType}\` (${isChanged ? "changed" : "added"})`);
+  lines.push(`- **Suspicion score:** **${d.suspicionScore}** / 100`);
+  if (d.publishDate) lines.push(`- **Published:** ${d.publishDate}`);
+  if (d.author) lines.push(`- **Author:** ${d.author}`);
+  if (d.previousVersion) lines.push(`- **Previous version:** ${d.previousVersion}`);
+  lines.push("");
+  if (d.matches && d.matches.length > 0) {
+    lines.push("### Why this is suspicious");
+    for (const m of d.matches) lines.push(`- ${m}`);
+    lines.push("");
+  }
+  if (d.envVars && d.envVars.length > 0) {
+    lines.push(`### Targeted environment variables`);
+    lines.push("```");
+    lines.push(d.envVars.join(", "));
+    lines.push("```");
+    lines.push("");
+  }
+  if (isChanged) {
+    lines.push("### Previous script");
+    lines.push("```");
+    lines.push(mdCode(d.previousScriptContent ?? ""));
+    lines.push("```");
+    lines.push("");
+  }
+  lines.push("### Script content");
+  lines.push("```");
+  lines.push(mdCode(d.scriptContent));
+  lines.push("```");
+  lines.push("");
+  lines.push("---");
+  lines.push("Detected by [npm-scan](https://github.com/alphaleadership/npm-check).");
+  lines.push("See [npm docs on scripts](https://docs.npmjs.com/cli/v9/using-npm/scripts) for why lifecycle scripts are risky.");
+  return lines.join("\n");
+}
+
+export function buildIssueTitle(d: IssueDetails): string {
+  const isChanged = d.previousScriptContent != null;
+  return isChanged
+    ? `[Security Alert] \`${d.scriptType}\` script changed in \`${d.packageName}@${d.packageVersion}\` (score ${d.suspicionScore})`
+    : `[Security Alert] New \`${d.scriptType}\` script in \`${d.packageName}@${d.packageVersion}\` (score ${d.suspicionScore})`;
+}
+
 export async function createGitHubIssue(
   octokit: Octokit,
   repoUrl: string,
@@ -92,6 +161,7 @@ export async function createGitHubIssue(
   previousVersion: string | null = null,
   previousScriptContent: string | null = null,
   publishDate: string | null = null,
+  extra: { author?: string | null; matches?: string[]; envVars?: string[] } = {},
 ): Promise<void> {
   const url = new URL(repoUrl);
   const pathParts = url.pathname.split("/").filter(Boolean);
@@ -106,59 +176,37 @@ export async function createGitHubIssue(
   if(bad.includes(owner)){
     return
   }
-  const isChanged = previousScriptContent !== null;
-  const issueTitle = isChanged
-    ? `[potential Security Alert] \`${scriptType}\` script changed in \`${packageName}@${packageVersion}\``
-    : `[potential Security Alert] New \`${scriptType}\` script added in \`${packageName}@${packageVersion}\``;
+  const issueTitle = buildIssueTitle({
+    packageName,
+    packageVersion,
+    scriptType,
+    scriptContent,
+    suspicionScore,
+    previousVersion,
+    previousScriptContent,
+    publishDate,
+  });
 
-  let issueBody: string;
-  const suspicionText = `**Suspicion Score:** ${suspicionScore}/100`;
-  const publishDateText = publishDate ? `**Publish Date:** ${publishDate}\n` : "";
-  if (isChanged) {
-    issueBody = `
-The \`${scriptType}\` script was changed in version \`${packageVersion}\` of the package \`${packageName}\`.
-
-${suspicionText}
-${publishDateText}
-**Previous version:** ${previousVersion ?? "none"}
-**Previous script:**
-\`\`\`
-${previousScriptContent}
-\`\`\`
-
-**New script:**
-\`\`\`
-${scriptContent}
-\`\`\`
-
-This could be a security risk. Please investigate.
-see [npm documentation on package scripts](https://docs.npmjs.com/cli/v9/using-npm/scripts) for more details.
-and [the detector](https://github.com/alphaleadership/npm-check). to understand why this script might be dangerous.
-to get the alert only for dangerous scripts, please visit[the telegram](https://t.me/npmalert) if you want to improve the algorythm open a pull request 
-This could be a security risk. Please investigate.
-`;
-  } else {
-    issueBody = `
-A new \`${scriptType}\` script was detected in version \`${packageVersion}\` of the package \`${packageName}\`.
-
-${suspicionText}
-${publishDateText}
-**Script content:**
-\`\`\`
-${scriptContent}
-\`\`\`
-see [npm documentation on package scripts](https://docs.npmjs.com/cli/v9/using-npm/scripts) for more details.
-and [the detector](https://github.com/alphaleadership/npm-check). to understand why this script might be dangerous.
-to get the alert only for dangerous scripts, please visit[the telegram](https://t.me/npmalert) if you want to improve the algorythm open a pull request 
-This could be a security risk. Please investigate.
-`;
-  }
+  const issueBody = buildIssueBody({
+    packageName,
+    packageVersion,
+    scriptType,
+    scriptContent,
+    suspicionScore,
+    previousVersion,
+    previousScriptContent,
+    publishDate,
+    author: extra.author ?? null,
+    matches: extra.matches ?? [],
+    envVars: extra.envVars ?? [],
+  });
 
   await octokit.issues.create({
     owner,
     repo,
     title: issueTitle,
     body: issueBody,
+    labels: ["security", "npm-scan"],
   });
 }
 
@@ -168,6 +216,8 @@ export type Alert = {
   latestCmd: string;
   prevCmd: string | null;
   suspicionScore: number;
+  matches?: string[];
+  envVars?: string[];
 };
 
 export async function sendCombinedScriptAlertNotifications(
@@ -280,6 +330,11 @@ export async function sendCombinedScriptAlertNotifications(
           previous,
           alert.action === "changed" ? alert.prevCmd : null,
           publishDate,
+          {
+            author: typeof packument.author === "string" ? packument.author : packument.author?.name,
+            matches: alert.matches ?? [],
+            envVars: alert.envVars ?? [],
+          },
         );
         successfulGithubAlerts.push(alert); // Add to successful alerts
       } catch (e) {

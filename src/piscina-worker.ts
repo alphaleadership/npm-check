@@ -2,7 +2,7 @@ import "dotenv/config";
 import semver from "semver";
 import { fetchPackument, type Packument } from "./lib/fetch-packument.ts";
 import { sendCombinedScriptAlertNotifications, type Alert } from "./lib/notifications.ts";
-import { calculateSuspicionScore, extractEnvVars } from "./lib/suspicion.ts";
+import { calculateSuspicionScore, analyzeSuspicion, extractEnvVars } from "./lib/suspicion.ts";
 import { saveFinding, updateFindingIssueStatus, type Finding, getFindings } from "./lib/db.ts";
 import { getConfig } from "./lib/config-db.ts";
 import { savePendingTask, removePendingTask,getPendingTasks } from "./lib/pending-db.ts";
@@ -179,12 +179,16 @@ export default async function processPackage(actual: PackageJobData): Promise<vo
           if (latestHas && !prevHas) {
             const score = calculateSuspicionScore(latestCmd);
             if (score >= 10) {
-              alerts.push({ scriptType, action: "added", latestCmd, prevCmd: null, suspicionScore: score });
+              alerts.push({ scriptType, action: "added", latestCmd, prevCmd: null, suspicionScore: score,
+                matches: analyzeSuspicion(latestCmd).map(m => m.label + " (+" + m.score + ")"),
+                envVars: extractEnvVars(latestCmd) });
             }
           } else if (latestHas && prevHas && latestCmd !== prevCmd) {
             const score = calculateSuspicionScore(latestCmd);
             if (score >= 10) {
-              alerts.push({ scriptType, action: "changed", latestCmd, prevCmd, suspicionScore: score });
+              alerts.push({ scriptType, action: "changed", latestCmd, prevCmd, suspicionScore: score,
+                matches: analyzeSuspicion(latestCmd).map(m => m.label + " (+" + m.score + ")"),
+                envVars: extractEnvVars(latestCmd) });
             }
           }
         }
