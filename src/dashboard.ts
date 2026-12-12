@@ -142,13 +142,12 @@ async function load(){
     '<tr><td><span class="s" style="background:'+scoreColor(f.score)+'">'+f.score+'</span></td>'+
     '<td><code>'+f.packageName+'@'+f.version+'</code></td><td>'+f.scriptType+'</td>'+
     '<td>'+f.family+'</td><td>'+f.date+'</td><td><code>'+f.snippet.replace(/</g,'&lt;')+'</code></td></tr>').join('');
-}
-load(); setInterval(load, 3000);
   } catch(e) {
     document.getElementById('meta').textContent = 'connexion perdue, nouvelle tentative dans 3s…';
     document.getElementById('meta').style.color = '#d73a49';
   }
 }
+load(); setInterval(load, 3000);
 </script></body></html>`);
 });
 
