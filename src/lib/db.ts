@@ -16,9 +16,12 @@ export interface Finding {
 }
 
 const db = new Db<Finding>(DB_PATH);
+let findingsCache: Finding[] | null = null;
 export async function getFindings(): Promise<Finding[]> {
+  if (findingsCache) return findingsCache;
   try {
-    return await db.read();
+    findingsCache = await db.read();
+    return findingsCache;
   } catch (error: any) {
     console.error("Error reading database:", error);
     return [];
@@ -26,8 +29,9 @@ export async function getFindings(): Promise<Finding[]> {
 }
 
 export async function saveFinding(finding: Finding): Promise<void> {
-  const findings = await db.read();
+  const findings = await getFindings();
   findings.unshift(finding);
+  findingsCache = findings;
   await db.write(findings);
 }
 

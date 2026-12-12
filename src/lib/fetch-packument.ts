@@ -16,10 +16,22 @@ export function encodePackageNameForRegistry(name: string): string {
   return encodeURIComponent(name);
 }
 
+// Simple in-memory LRU cache for packuments (the _changes feed references the
+// same package many times; avoids one HTTP fetch per change).
+const CACHE_LIMIT = 5000;
+const packumentCache = new Map<string, Packument>();
+
 export async function fetchPackument(
   registryBaseUrl: string,
   name: string,
 ): Promise<Packument> {
+  const cacheKey = registryBaseUrl + '|' + name;
+  const hit = packumentCache.get(cacheKey);
+  if (hit) {
+    packumentCache.delete(cacheKey);
+    packumentCache.set(cacheKey, hit); // refresh LRU position
+    return hit;
+  }
   const encodedName = encodePackageNameForRegistry(name);
   const url = `${registryBaseUrl.replace(/\/$/, "")}/${encodedName}`;
 
@@ -39,8 +51,13 @@ export async function fetchPackument(
       throw new Error(`HTTP ${response.status}: ${text.slice(0, 200)}`);
     }
 
-    const packument = await response.json();
-    return packument as Packument;
+    const packument = (await response.json()) as Packument;
+    packumentCache.set(cacheKey, packument);
+    if (packumentCache.size > CACHE_LIMIT) {
+      const oldest = packumentCache.keys().next().value;
+      if (oldest) packumentCache.delete(oldest);
+    }
+    return packument;
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {
       throw new Error("packument fetch timeout");

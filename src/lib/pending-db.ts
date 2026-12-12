@@ -1,5 +1,5 @@
 import { promises as fs } from "node:fs";
-import { Db } from "./app-updater.ts";
+
 const PENDING_DB_PATH = "./docs/pending-db.json";
 
 export interface PendingTask {
@@ -11,60 +11,60 @@ export interface PendingTask {
 function nowIso(): string {
   return new Date().toISOString();
 }
-const db = new Db<PendingTask>(PENDING_DB_PATH);
-export async function savePendingTask(task: PendingTask): Promise<void> {
-  let tasks: PendingTask[] = [];
+
+// In-memory cache with debounced write-through to disk.
+// Avoids re-reading/re-writing the whole JSON file for every task.
+let cache: PendingTask[] | null = null;
+let writeTimer: ReturnType<typeof setTimeout> | null = null;
+
+async function load(): Promise<PendingTask[]> {
+  if (cache) return cache;
   try {
-   
-    tasks = await db.read();
+    const data = await fs.readFile(PENDING_DB_PATH, "utf8");
+    cache = JSON.parse(data) as PendingTask[];
   } catch (error: any) {
     if (error.code !== "ENOENT") {
-      process.stderr.write(
-        `[${nowIso()}] WARN could not read ${PENDING_DB_PATH}: ${error.message}\n`,
-      );
+      process.stderr.write(`[${nowIso()}] WARN could not read ${PENDING_DB_PATH}: ${error.message}\n`);
     }
+    cache = [];
   }
+  return cache;
+}
 
-  // Add new task to the top
+function scheduleWrite(): void {
+  if (writeTimer || !cache) return;
+  writeTimer = setTimeout(() => {
+    writeTimer = null;
+    if (!cache) return;
+    fs.writeFile(PENDING_DB_PATH, JSON.stringify(cache, null, 2), "utf8").catch((e) => {
+      process.stderr.write(`[${nowIso()}] WARN could not write to ${PENDING_DB_PATH}: ${e.message}\n`);
+    });
+  }, 300);
+}
+
+export async function savePendingTask(task: PendingTask): Promise<void> {
+  const tasks = await load();
   tasks.unshift(task);
+  scheduleWrite();
+}
 
-  try {
-    await await db.write(tasks);
-  } catch (error: any) {
-    process.stderr.write(
-      `[${nowIso()}] WARN could not write to ${PENDING_DB_PATH}: ${error.message}\n`,
-    );
-  }
-}
 export async function getTask(): Promise<PendingTask | null> {
-    const tasks =  await getPendingTasks();
-    const firstTask = tasks.length > 0 ? tasks[0] : null;
-    if (firstTask){
-       await removePendingTask(firstTask.packageName, firstTask.version);
-    }
-   
-    return firstTask
+  const tasks = await load();
+  const first = tasks.shift() ?? null;
+  if (first) scheduleWrite();
+  return first;
 }
+
 export async function getPendingTasks(): Promise<PendingTask[]> {
-    try {
-        return await db.read();
-    } catch (error: any) {
-        if (error.code !== 'ENOENT') {
-            console.error(`Error reading pending tasks db: ${error}`);
-        }
-        return [];
-    }
+  const tasks = await load();
+  return tasks.slice();
 }
 
 export async function removePendingTask(packageName: string, version: string): Promise<void> {
-    const tasks = await getPendingTasks();
-    const updatedTasks = tasks.filter(task => !(task.packageName === packageName && task.version === version));
-
-    try {
-        await db.write(updatedTasks);
-    } catch (error: any) {
-        process.stderr.write(
-            `[${nowIso()}] WARN could not write to ${PENDING_DB_PATH}: ${error.message}\n`,
-        );
-    }
+  const tasks = await load();
+  const i = tasks.findIndex((t) => t.packageName === packageName && t.version === version);
+  if (i >= 0) {
+    tasks.splice(i, 1);
+    scheduleWrite();
+  }
 }
