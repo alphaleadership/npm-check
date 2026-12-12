@@ -12,6 +12,7 @@
     "sync-env": "node src/sync-env.ts",
     "typecheck": "tsc --noEmit",
     "blacklist": "node src/blacklist.ts",
+    "report": "node src/report.ts",
     "test": "vitest run"
   },
   "engines": {

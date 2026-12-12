@@ -23,18 +23,18 @@ The application is configured using environment variables. You can set them in y
 
 ## Suspicion Score
 
-To reduce noise and focus on the most dangerous changes, each detected script is assigned a **Suspicion Score**. This score is calculated based on several criteria:
+To reduce noise and focus on the most dangerous changes, each detected script is assigned a **Suspicion Score**. The score is computed from a rule list in `src/lib/suspicion.ts` (regex + points); word-boundary matching is used to avoid false positives (e.g. `whoami` inside `mywhoami`, `env` inside `environment`).
 
-- **Extreme Risk (+15)**: Direct shell execution (e.g.,`| bash`,`| sh`,`| zsh`).
-- **High Risk (+8 to +10)**: 
-    - Downloads via`curl`or`wget`.
-    - Hardcoded IP addresses.
-    - Accessing sensitive files (e.g.,`/etc/passwd`,`.ssh/`,`.bash_history`).
-    - Attempting to access cloud credentials (AWS, GCP, Azure).
-- **Medium Risk (+4 to +5)**: 
-    - Information gathering (e.g.,`env`,`printenv`,`git config`,`npm whoami`).
-    - Use of`base64`(obfuscation),`eval()`, or`exec()`.
-- **Low Risk (+2 to +3)**: Basic reconnaissance (`whoami`,`hostname`,`nslookup`,`ping`).
+- **Extreme Risk (+12 to +15)**: Piping downloads into a shell (`curl … | sh`), reverse shells (`nc -e`, `bash -i >& /dev/tcp/…`), encoded PowerShell (`-enc`/`iex`).
+- **High Risk (+8 to +12)**: `curl`/`wget` (with `-d` payload = exfiltration, +10), hardcoded IPs, suspicious TLDs, LOLBAS binaries (`mshta`, `certutil -urlcache`, `rundll32`, `msbuild`), sensitive files (`/etc/shadow`, `.ssh/`, `.aws/credentials`, `.npmrc`, shell history), cloud secret access, persistence (`crontab`, `systemctl enable`).
+- **Medium Risk (+4 to +6)**: Inline interpreters (`node -e`, `python -c`, `perl -e`…), `eval(`/`exec(`, command substitution `$(…)`, `base64 -d`, destructive `rm -rf /`, `chmod +x`.
+- **Low Risk (+2 to +3)**: Reconnaissance with word boundaries (`whoami`, `hostname`, `uname`, `id -u`, `ping`, `nslookup`/`dig`).
+
+All lifecycle scripts are compared (`preinstall`, `postinstall`, but also `install`, `prepare`, `prepublishOnly`, `prebuild`, …), and the "previous" version used for the diff is the one **published immediately before** the latest one (by publish date), falling back to the previous semver.
+
+### Local HTML report
+
+Run `npm run report` to regenerate `docs/index.html` from `docs/db.json` (findings table with scores, script content, targeted env vars, issue status).
 
 ### Notification Threshold
 
@@ -57,7 +57,7 @@ Malicious packages are screened and reported by myself. This project has led to 
 
 - **20 packages** have been reported
 - **19 packages** has been removed
-- **185 ultra suspect packages** have been detected by the suspicion score system
+- **192 ultra suspect packages** have been detected by the suspicion score system
 
 Including at least 6 instances of live malware:
 

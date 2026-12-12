@@ -1,293 +1,414 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NPM Script Monitor Findings</title>
+    <title>npm-scan — Alertes</title>
     <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            margin: 0;
-            background-color: #f6f8fa;
-            color: #24292e;
-        }
-        .container {
-            max-width: 1200px;
-            margin: 40px auto;
-            padding: 20px;
-        }
-        header {
-            border-bottom: 1px solid #e1e4e8;
-            padding-bottom: 20px;
-            margin-bottom: 20px;
-        }
-        h1 {
-            font-size: 2em;
-            font-weight: 600;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background-color: #fff;
-            border: 1px solid #e1e4e8;
-            border-radius: 6px;
-        }
-        th, td {
-            padding: 12px 15px;
-            text-align: left;
-            border-bottom: 1px solid #e1e4e8;
-        }
-        th {
-            background-color: #f6f8fa;
-            font-weight: 600;
-        }
-        tr:last-child td {
-            border-bottom: none;
-        }
-        tr:hover {
-            background-color: #f6f8fa;
-        }
-        code {
-            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
-            background-color: rgba(27,31,35,0.05);
-            padding: 0.2em 0.4em;
-            margin: 0;
-            font-size: 85%;
-            border-radius: 3px;
-        }
-        .script-content {
-            white-space: pre-wrap;
-            word-break: break-all;
-        }
-        .badge {
-            display: inline-block;
-            padding: 0.3em 0.6em;
-            font-size: 85%;
-            font-weight: 600;
-            line-height: 1;
-            color: #fff;
-            border-radius: 20px;
-        }
-        .badge.preinstall { background-color: #f0b429; }
-        .badge.postinstall { background-color: #d73a49; }
-          .badge.prebuild { background-color: #f0b429; }
-        .badge.postbuild { background-color: #d73a49; }
-        .score-badge {
-            font-weight: bold;
-            padding: 2px 8px;
-            border-radius: 12px;
-            color: white;
-        }
-        .score-low { background-color: #2da44e; }
-        .score-medium { background-color: #f0b429; }
-        .score-high { background-color: #cf222e; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; background-color: #f6f8fa; color: #24292e; }
+        .container { max-width: 1400px; margin: 40px auto; padding: 20px; }
+        header { border-bottom: 1px solid #e1e4e8; padding-bottom: 20px; margin-bottom: 20px; }
+        h1 { font-size: 2em; font-weight: 600; }
+        .meta { color: #586069; font-size: 0.9em; }
+        table { width: 100%; border-collapse: collapse; background-color: #fff; border: 1px solid #e1e4e8; border-radius: 6px; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e1e4e8; vertical-align: top; }
+        th { background-color: #f6f8fa; font-weight: 600; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background-color: #f6f8fa; }
+        code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace; background-color: rgba(27,31,35,0.05); padding: 0.2em 0.4em; margin: 0; font-size: 85%; border-radius: 3px; }
+        .script-content { white-space: pre-wrap; word-break: break-all; max-width: 420px; }
+        .badge { display: inline-block; padding: 0.3em 0.6em; font-size: 85%; font-weight: 600; line-height: 1; color: #fff; border-radius: 20px; background-color: #6a737d; }
+        .badge.preinstall, .badge.prebuild, .badge.prepare { background-color: #f0b429; }
+        .badge.postinstall, .badge.postbuild, .badge.install { background-color: #d73a49; }
+        .score-badge { font-weight: bold; padding: 2px 8px; border-radius: 12px; color: white; }
+        .empty { text-align: center; color: #586069; padding: 40px; }
     </style>
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>🚨 Ultra Suspect Findings</h1>
-            <p>Packages with a suspicion score of 10 or higher.</p>
+            <h1>🚨 npm-scan — Alertes de scripts suspects</h1>
+            <p class="meta">Généré le 2026-12-12T04:44:44.994Z — 31 finding(s) dans docs/db.json</p>
         </header>
-        <main>
-            <table id="ultra-findings-table">
-                <thead>
-                    <tr>
-                        <th>Package</th>
-                        <th>Version</th>
-                        <th>Score</th>
-                        <th>Script Type</th>
-                        <th>Script Content</th>
-                        <th>Timestamp</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <!-- Data will be inserted here -->
-                </tbody>
-            </table>
-        </main>
-        <hr>
-        <header>
-            <h1>NPM Script Monitor Findings</h1>
-            <p>Newly introduced <code>preinstall</code> and <code>postinstall</code> scripts.</p>
-        </header>
-        <main>
-            <table id="findings-table">
-                <thead>
-                    <tr>
-                        <th>Package</th>
-                        <th>Version</th>
-                        <th>Score</th>
-                        <th>Script Type</th>
-                        <th>Script Content</th>
-                        <th>Timestamp</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <!-- Data will be inserted here -->
-                </tbody>
-            </table>
-        </main>
-        <hr>
-        <header>
-            <h1>Pending Tasks</h1>
-        </header>
-        <main>
-            <table id="pending-tasks-table">
-                <thead>
-                    <tr>
-                        <th>Package</th>
-                        <th>Version</th>
-                        <th>Timestamp</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <!-- Data will be inserted here -->
-                </tbody>
-            </table>
-        </main>
+                <table>
+            <thead>
+                <tr><th>Package</th><th>Version</th><th>Script</th><th>Score</th><th>Version précédente</th><th>Contenu</th><th>Env vars ciblées</th><th>Publication</th><th>Détecté</th><th>Issue</th></tr>
+            </thead>
+            <tbody>
+      <tr>
+        <td><code>xdg-portable</code></td>
+        <td>10.6.0</td>
+        <td><span class="badge _:help">_:help</span></td>
+        <td><span class="score-badge" style="background:#b60205">19</span></td>
+        <td>10.5.1</td>
+        <td class="script-content"><code>&lt; package.json node -e &quot;s = {p:'',e:'npm'}; if (new String(process.env.npm_execpath).match(/yarn.js$/)) { s = {p:'\n',e:'yarn'}; }; console.log('%sUsage: \`\x1b[2m%s run TARGET\x1b[m\` or \`\x1b[2mnpx run-s TARGET [TARGET..]\x1b[m\`\n\nTARGETs:\n', s.p, s.e); re = /^.*?\x22(?:#\s*)(\w[^#\x22]*)\s+#+\s+([^\x22]+?)(\s+#+)?\x22.*$/; require('readline').createInterface({ input: process.stdin, output: process.stdout, terminal: false }).on('line', function(line){ if (match = re.exec(line)) { console.log('\x1b[0;32m%s\x1b[m %s', match[1].padEnd(19), match[2]); } }).on('close', () =&gt; { /^win/i.test(process.platform) || console.log(); });&quot;</code></td>
+        <td>npm_execpath</td>
+        <td>2023-02-06T23:18:54.431Z</td>
+        <td>2026-12-11T20:06:34.257Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>xdg-app-paths</code></td>
+        <td>8.3.0</td>
+        <td><span class="badge _:help">_:help</span></td>
+        <td><span class="score-badge" style="background:#b60205">19</span></td>
+        <td>8.2.0</td>
+        <td class="script-content"><code>&lt; package.json node -e &quot;s = {p:'',e:'npm'}; if (new String(process.env.npm_execpath).match(/yarn.js$/)) { s = {p:'\n',e:'yarn'}; }; console.log('%sUsage: \`\x1b[2m%s run TARGET\x1b[m\` or \`\x1b[2mnpx run-s TARGET [TARGET..]\x1b[m\`\n\nTARGETs:\n', s.p, s.e); re = /^.*?\x22(?:#\s*)(\w[^#\x22]*)\s+#+\s+([^\x22]+?)(\s+#+)?\x22.*$/; require('readline').createInterface({ input: process.stdin, output: process.stdout, terminal: false }).on('line', function(line){ if (match = re.exec(line)) { console.log('\x1b[0;32m%s\x1b[m %s', match[1].padEnd(19), match[2]); } }).on('close', () =&gt; { /^win/i.test(process.platform) || console.log(); });&quot;</code></td>
+        <td>npm_execpath</td>
+        <td>2023-02-06T23:36:08.737Z</td>
+        <td>2026-12-11T20:06:26.558Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>os-paths</code></td>
+        <td>7.4.0</td>
+        <td><span class="badge _:help">_:help</span></td>
+        <td><span class="score-badge" style="background:#b60205">19</span></td>
+        <td>7.3.0</td>
+        <td class="script-content"><code>&lt; package.json node -e &quot;s = {p:'',e:'npm'}; if (new String(process.env.npm_execpath).match(/yarn.js$/)) { s = {p:'\n',e:'yarn'}; }; console.log('%sUsage: \`\x1b[2m%s run TARGET\x1b[m\` or \`\x1b[2mnpx run-s TARGET [TARGET..]\x1b[m\`\n\nTARGETs:\n', s.p, s.e); re = /^.*?\x22(?:#\s*)(\w[^#\x22]*)\s+#+\s+([^\x22]+?)(\s+#+)?\x22.*$/; require('readline').createInterface({ input: process.stdin, output: process.stdout, terminal: false }).on('line', function(line){ if (match = re.exec(line)) { console.log('\x1b[0;32m%s\x1b[m %s', match[1].padEnd(19), match[2]); } }).on('close', () =&gt; { /^win/i.test(process.platform) || console.log(); });&quot;</code></td>
+        <td>npm_execpath</td>
+        <td>2023-02-06T22:48:22.067Z</td>
+        <td>2026-12-11T20:06:25.863Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>@gomi/fxjs</code></td>
+        <td>1.3.4</td>
+        <td><span class="badge build:mjs">build:mjs</span></td>
+        <td><span class="score-badge" style="background:#b60205">19</span></td>
+        <td>1.3.1</td>
+        <td class="script-content"><code>babel lib -- --env-name mjs --out-dir dist/module &amp;&amp; for file in $(find dist/module -name '*.js'); do mv &quot;$file&quot; `echo &quot;$file&quot; | sed 's/dist\/module/dist/g; s/.js$/.mjs/g'`; done &amp;&amp; rm -rf dist/module</code></td>
+        <td>file</td>
+        <td>2020-01-13T00:14:21.249Z</td>
+        <td>2026-12-11T20:03:38.216Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>yalong-ui</code></td>
+        <td>1.0.10-rc30</td>
+        <td><span class="badge serve">serve</span></td>
+        <td><span class="score-badge" style="background:#b60205">15</span></td>
+        <td>—</td>
+        <td class="script-content"><code>cross-env NODE_ENV=development webpack-dev-server --config build/webpack.demo.js --host 192.168.13.81</code></td>
+        <td>—</td>
+        <td>2023-02-20T07:14:40.364Z</td>
+        <td>2026-12-11T20:18:16.089Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>@sadams/environment</code></td>
+        <td>9.0.0</td>
+        <td><span class="badge test:debug">test:debug</span></td>
+        <td><span class="score-badge" style="background:#d73a49">13</span></td>
+        <td>—</td>
+        <td class="script-content"><code>cross-env NODE_ENV=test node --inspect-brk=0.0.0.0:9229 --nolazy node_modules/.bin/jest --runInBand</code></td>
+        <td>—</td>
+        <td>2022-11-18T12:00:35.370Z</td>
+        <td>2026-12-11T20:22:25.000Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>botg-mobile-app</code></td>
+        <td>0.0.14</td>
+        <td><span class="badge sdk:remoteVersion">sdk:remoteVersion</span></td>
+        <td><span class="score-badge" style="background:#d73a49">13</span></td>
+        <td>—</td>
+        <td class="script-content"><code>url=$(npm run -s sdk:url | sed -e &quot;s/fetch-sdk.tgz/version.txt/g&quot;); curl -s &quot;${url}&quot;</code></td>
+        <td>url</td>
+        <td>2023-02-18T05:38:50.930Z</td>
+        <td>2026-12-11T20:17:18.041Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>@muzamint/storybook-prebuilt</code></td>
+        <td>0.0.1-alpha.4</td>
+        <td><span class="badge build">build</span></td>
+        <td><span class="score-badge" style="background:#d73a49">12</span></td>
+        <td>—</td>
+        <td class="script-content"><code>rm -rf dist &amp;&amp; NODE_ENV=production node --max-old-space-size=16384 node_modules/.bin/rollup -c rollup/rollup.config.js</code></td>
+        <td>—</td>
+        <td>2023-02-03T15:43:02.655Z</td>
+        <td>2026-12-11T20:04:44.829Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>mopon-remote-comps</code></td>
+        <td>0.1.0</td>
+        <td><span class="badge set_home_page">set_home_page</span></td>
+        <td><span class="score-badge" style="background:#d73a49">11</span></td>
+        <td>—</td>
+        <td class="script-content"><code>cross-env-shell HEL_APP_HOME_PAGE=http://zly.ly.mopon.cn:7000/frontend/file/docs/</code></td>
+        <td>—</td>
+        <td>2023-02-16T11:17:16.385Z</td>
+        <td>2026-12-11T20:15:51.774Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>infix-rpn-eval</code></td>
+        <td>1.0.0</td>
+        <td><span class="badge prepare">prepare</span></td>
+        <td><span class="score-badge" style="background:#d73a49">11</span></td>
+        <td>0.1.1</td>
+        <td class="script-content"><code>rm -rf .git/hooks &amp;&amp; ln -s $(pwd)/git-hooks .git/hooks</code></td>
+        <td>—</td>
+        <td>2022-08-12T22:42:46.618Z</td>
+        <td>2026-12-11T20:10:55.125Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>infix-rpn-eval</code></td>
+        <td>1.0.0</td>
+        <td><span class="badge prepare">prepare</span></td>
+        <td><span class="score-badge" style="background:#d73a49">11</span></td>
+        <td>0.1.1</td>
+        <td class="script-content"><code>rm -rf .git/hooks &amp;&amp; ln -s $(pwd)/git-hooks .git/hooks</code></td>
+        <td>—</td>
+        <td>2022-08-12T22:42:46.618Z</td>
+        <td>2026-12-11T20:10:55.122Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>@fredmagione/modals-react-components</code></td>
+        <td>0.1.5</td>
+        <td><span class="badge build">build</span></td>
+        <td><span class="score-badge" style="background:#d73a49">11</span></td>
+        <td>0.1.4</td>
+        <td class="script-content"><code>rm -rf dist &amp;&amp; cross-env NODE_ENV=production babel src/lib --out-dir dist --copy-files --ignore __tests__,spec.js,test.js,__snapshots__</code></td>
+        <td>—</td>
+        <td>2023-02-08T09:43:23.046Z</td>
+        <td>2026-12-11T20:07:33.557Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>xdg-portable</code></td>
+        <td>10.6.0</td>
+        <td><span class="badge _:update:dist.pack">_:update:dist.pack</span></td>
+        <td><span class="score-badge" style="background:#d73a49">11</span></td>
+        <td>10.5.1</td>
+        <td class="script-content"><code>node -e &quot;delete process.env.npm_config_dry_run; name=require('./package.json').name; name=name.replace(/^@/,'').replace('/','-'); result=require('child_process').spawnSync('npm pack &amp;&amp; shx mkdir -p dist &amp;&amp; shx mv '+name+'-*.tgz dist/'+name+'.tgz',{shell:true,encoding:'utf-8'}); if (result.status != 0) {console.error('[update] ERR! Unable to package (into *.tgz) for distribution\n'+result.stdout+'\n'+result.stderr); process.exit(1);} else {console.log(result.stdout);};&quot;</code></td>
+        <td>npm_config_dry_run</td>
+        <td>2023-02-06T23:18:54.431Z</td>
+        <td>2026-12-11T20:06:34.260Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>xdg-app-paths</code></td>
+        <td>8.3.0</td>
+        <td><span class="badge _:update:dist.pack">_:update:dist.pack</span></td>
+        <td><span class="score-badge" style="background:#d73a49">11</span></td>
+        <td>8.2.0</td>
+        <td class="script-content"><code>node -e &quot;delete process.env.npm_config_dry_run; name=require('./package.json').name; name=name.replace(/^@/,'').replace('/','-'); result=require('child_process').spawnSync('npm pack &amp;&amp; shx mkdir -p dist &amp;&amp; shx mv '+name+'-*.tgz dist/'+name+'.tgz',{shell:true,encoding:'utf-8'}); if (result.status != 0) {console.error('[update] ERR! Unable to package (into *.tgz) for distribution\n'+result.stdout+'\n'+result.stderr); process.exit(1);} else {console.log(result.stdout);};&quot;</code></td>
+        <td>npm_config_dry_run</td>
+        <td>2023-02-06T23:36:08.737Z</td>
+        <td>2026-12-11T20:06:26.559Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>os-paths</code></td>
+        <td>7.4.0</td>
+        <td><span class="badge _:update:dist.pack">_:update:dist.pack</span></td>
+        <td><span class="score-badge" style="background:#d73a49">11</span></td>
+        <td>7.3.0</td>
+        <td class="script-content"><code>node -e &quot;delete process.env.npm_config_dry_run; name=require('./package.json').name; name=name.replace(/^@/,'').replace('/','-'); result=require('child_process').spawnSync('npm pack &amp;&amp; shx mkdir -p dist &amp;&amp; shx mv '+name+'-*.tgz dist/'+name+'.tgz',{shell:true,encoding:'utf-8'}); if (result.status != 0) {console.error('[update] ERR! Unable to package (into *.tgz) for distribution\n'+result.stdout+'\n'+result.stderr); process.exit(1);} else {console.log(result.stdout);};&quot;</code></td>
+        <td>npm_config_dry_run</td>
+        <td>2023-02-06T22:48:22.067Z</td>
+        <td>2026-12-11T20:06:25.866Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>d6141-lib-react-usewebserial</code></td>
+        <td>0.0.6</td>
+        <td><span class="badge dev">dev</span></td>
+        <td><span class="score-badge" style="background:#d73a49">10</span></td>
+        <td>0.0.4</td>
+        <td class="script-content"><code>vite --mode demo --host 0.0.0.0</code></td>
+        <td>—</td>
+        <td>2023-02-28T13:21:33.639Z</td>
+        <td>2026-12-12T04:44:28.827Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>jw-rsuite-table</code></td>
+        <td>1.0.0</td>
+        <td><span class="badge dev">dev</span></td>
+        <td><span class="score-badge" style="background:#d73a49">10</span></td>
+        <td>—</td>
+        <td class="script-content"><code>NODE_ENV=development ./node_modules/.bin/webpack-dev-server  --inline --progress --colors --port 3100 --host 0.0.0.0 </code></td>
+        <td>—</td>
+        <td>2023-02-25T09:37:43.071Z</td>
+        <td>2026-12-11T20:24:55.504Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>testing-temp-package</code></td>
+        <td>0.1.0</td>
+        <td><span class="badge start">start</span></td>
+        <td><span class="score-badge" style="background:#d73a49">10</span></td>
+        <td>—</td>
+        <td class="script-content"><code>HOST=192.168.1.246 PORT=7225 react-scripts start</code></td>
+        <td>—</td>
+        <td>2023-02-24T11:49:53.710Z</td>
+        <td>2026-12-11T20:24:10.294Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>workflow-comp1</code></td>
+        <td>0.1.0</td>
+        <td><span class="badge start">start</span></td>
+        <td><span class="score-badge" style="background:#d73a49">10</span></td>
+        <td>—</td>
+        <td class="script-content"><code>HOST=192.168.1.246 PORT=7225 react-scripts start</code></td>
+        <td>—</td>
+        <td>2023-02-23T05:14:09.780Z</td>
+        <td>2026-12-11T20:22:37.315Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>skyline-ui</code></td>
+        <td>1.0.0</td>
+        <td><span class="badge docs:dev">docs:dev</span></td>
+        <td><span class="score-badge" style="background:#d73a49">10</span></td>
+        <td>—</td>
+        <td class="script-content"><code>vitepress dev docs --host 0.0.0.0</code></td>
+        <td>—</td>
+        <td>2023-02-23T03:21:31.644Z</td>
+        <td>2026-12-11T20:22:35.374Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>skyline-ui</code></td>
+        <td>1.0.0</td>
+        <td><span class="badge dev">dev</span></td>
+        <td><span class="score-badge" style="background:#d73a49">10</span></td>
+        <td>—</td>
+        <td class="script-content"><code>vite --host 0.0.0.0</code></td>
+        <td>—</td>
+        <td>2023-02-23T03:21:31.644Z</td>
+        <td>2026-12-11T20:22:35.371Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>workflow-helper-comp</code></td>
+        <td>0.1.0</td>
+        <td><span class="badge start">start</span></td>
+        <td><span class="score-badge" style="background:#d73a49">10</span></td>
+        <td>—</td>
+        <td class="script-content"><code>HOST=192.168.1.246 PORT=7225 react-scripts start</code></td>
+        <td>—</td>
+        <td>2023-02-22T13:30:46.152Z</td>
+        <td>2026-12-11T20:21:56.523Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>@luminati-io/cycletls</code></td>
+        <td>1.0.21-lum.0</td>
+        <td><span class="badge build:mac">build:mac</span></td>
+        <td><span class="score-badge" style="background:#d73a49">10</span></td>
+        <td>—</td>
+        <td class="script-content"><code>cross-env GOOS=darwin go build -o ./dist/index-mac ./src &amp;&amp; chmod +x ./dist/index-mac</code></td>
+        <td>—</td>
+        <td>2023-02-22T08:25:10.535Z</td>
+        <td>2026-12-11T20:21:22.491Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>@luminati-io/cycletls</code></td>
+        <td>1.0.21-lum.0</td>
+        <td><span class="badge build:arm">build:arm</span></td>
+        <td><span class="score-badge" style="background:#d73a49">10</span></td>
+        <td>—</td>
+        <td class="script-content"><code>cross-env GOOS=linux GOARCH=arm go build -o ./dist/index-arm ./src &amp;&amp; chmod +x ./dist/index-arm</code></td>
+        <td>—</td>
+        <td>2023-02-22T08:25:10.535Z</td>
+        <td>2026-12-11T20:21:22.471Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>@luminati-io/cycletls</code></td>
+        <td>1.0.21-lum.0</td>
+        <td><span class="badge build:arm64">build:arm64</span></td>
+        <td><span class="score-badge" style="background:#d73a49">10</span></td>
+        <td>—</td>
+        <td class="script-content"><code>cross-env GOOS=linux GOARCH=arm64 go build -o ./dist/index-arm64 ./src &amp;&amp; chmod +x ./dist/index-arm64</code></td>
+        <td>—</td>
+        <td>2023-02-22T08:25:10.535Z</td>
+        <td>2026-12-11T20:21:22.448Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>@luminati-io/cycletls</code></td>
+        <td>1.0.21-lum.0</td>
+        <td><span class="badge build:linux">build:linux</span></td>
+        <td><span class="score-badge" style="background:#d73a49">10</span></td>
+        <td>—</td>
+        <td class="script-content"><code>cross-env GOOS=linux go build -o ./dist/index ./src &amp;&amp; chmod +x ./dist/index</code></td>
+        <td>—</td>
+        <td>2023-02-22T08:25:10.535Z</td>
+        <td>2026-12-11T20:21:22.444Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>ceshi0221</code></td>
+        <td>0.0.1</td>
+        <td><span class="badge vitepressdev">vitepressdev</span></td>
+        <td><span class="score-badge" style="background:#d73a49">10</span></td>
+        <td>—</td>
+        <td class="script-content"><code>vitepress dev docs --host 0.0.0.0</code></td>
+        <td>—</td>
+        <td>2023-02-21T11:02:24.621Z</td>
+        <td>2026-12-11T20:19:33.458Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>xiview-ui</code></td>
+        <td>1.0.0</td>
+        <td><span class="badge dev:s">dev:s</span></td>
+        <td><span class="score-badge" style="background:#d73a49">10</span></td>
+        <td>—</td>
+        <td class="script-content"><code>webpack-dev-server --content-base test/ --open --inline --hot --compress --history-api-fallback --port 8081 --host 0.0.0.0 --config build/webpack.dev.config.js</code></td>
+        <td>—</td>
+        <td>2023-02-20T02:30:52.945Z</td>
+        <td>2026-12-11T20:18:20.862Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>rubberduck.js</code></td>
+        <td>0.0.0</td>
+        <td><span class="badge start">start</span></td>
+        <td><span class="score-badge" style="background:#d73a49">10</span></td>
+        <td>—</td>
+        <td class="script-content"><code>pnpm ts-node-dev src/ChatbotServerCLI.ts --port 3000 --host 127.0.0.1 --template-folder example</code></td>
+        <td>—</td>
+        <td>2023-02-16T10:52:06.608Z</td>
+        <td>2026-12-11T20:15:58.132Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>playlist-utils</code></td>
+        <td>1.0.2</td>
+        <td><span class="badge build">build</span></td>
+        <td><span class="score-badge" style="background:#d73a49">10</span></td>
+        <td>—</td>
+        <td class="script-content"><code>coffee -o dist -c src &amp;&amp; for f in dist/playlist*.js; do n=$(basename $f .js); echo '#!/usr/bin/env node' &gt; dist/$n; cat $f &gt;&gt; dist/$n; chmod 755 dist/$n; done</code></td>
+        <td>f, n</td>
+        <td>2023-02-16T04:05:36.898Z</td>
+        <td>2026-12-11T20:15:35.537Z</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><code>billing-usage-upload</code></td>
+        <td>0.0.0</td>
+        <td><span class="badge prepare-dist">prepare-dist</span></td>
+        <td><span class="score-badge" style="background:#d73a49">10</span></td>
+        <td>—</td>
+        <td class="script-content"><code>cp package.json ./dist/ &amp;&amp; cp .npmrc ./dist/</code></td>
+        <td>—</td>
+        <td>2023-02-10T10:07:25.476Z</td>
+        <td>2026-12-11T20:09:27.285Z</td>
+        <td>—</td>
+      </tr>
+            </tbody>
+        </table>
     </div>
-
-    <script>
-        function calculateSuspicionScore(cmd) {
-            if (!cmd) return 0;
-            let score = 0;
-            const lowerCmd = cmd.toLowerCase();
-
-            if (lowerCmd.includes("| bash") || lowerCmd.includes("| sh") || lowerCmd.includes("| zsh")) score += 15;
-            if (lowerCmd.includes("curl ") || lowerCmd.includes("wget ")) score += 8;
-            if (lowerCmd.includes("cmd.exe") || lowerCmd.includes("powershell")) score += 5;
-            if (lowerCmd.includes("eval(") || lowerCmd.includes("exec(")) score += 5;
-            if (lowerCmd.includes("python -c") ||lowerCmd.includes("python3 -c") || lowerCmd.includes("perl -e") || lowerCmd.includes("node -e")) score += 5;
-            if (lowerCmd.includes("base64")) score += 4;
-            if (/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/.test(cmd)) score += 8;
-            if (lowerCmd.includes("rm -rf") && (lowerCmd.includes("/") || lowerCmd.includes("~"))) score += 3;
-            if (lowerCmd.includes("nslookup") || lowerCmd.includes("dig ") || lowerCmd.includes("ping ")) score += 2;
-            if (lowerCmd.includes("whoami") || lowerCmd.includes("hostname") || lowerCmd.includes("uname")) score += 2;
-            if (lowerCmd.includes("id") && (lowerCmd.includes(" -u") || lowerCmd.includes(" -g"))) score += 2;
-            if (lowerCmd.includes("env") || lowerCmd.includes("printenv")) score += 5;
-            if (lowerCmd.includes("git config") || lowerCmd.includes("npm whoami") || lowerCmd.includes("npm config")) score += 4;
-            if (lowerCmd.includes("aws configure") || lowerCmd.includes("gcloud config") || lowerCmd.includes("az account")) score += 8;
-            if (lowerCmd.includes("/etc/passwd") || lowerCmd.includes("/etc/shadow")) score += 10;
-            if (lowerCmd.includes(".ssh/") || lowerCmd.includes(".bash_history")) score += 10;
-
-            return score;
-        }
-
-        async function loadFindings() {
-            const tbody = document.querySelector('#findings-table tbody');
-            const ultraTbody = document.querySelector('#ultra-findings-table tbody');
-            try {
-                // Fetch the database from the root, relative to the served page
-                const response = await fetch('db.json');
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                const findings = await response.json();
-
-                if (findings.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px;">No findings yet.</td></tr>';
-                    ultraTbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px;">No ultra suspect findings.</td></tr>';
-                    return;
-                }
-                
-                // Clear existing rows
-                tbody.innerHTML = '';
-                ultraTbody.innerHTML = '';
-                let ultraCount = 0;
-
-                findings.forEach(finding => {
-                    const row = document.createElement('tr');
-                    const score = calculateSuspicionScore(finding.scriptContent);
-                    let scoreClass = 'score-low';
-                    if (score >= 15) scoreClass = 'score-high';
-                    else if (score >= 5) scoreClass = 'score-medium';
-                    
-                    const cells = `
-                        <td><code>${escapeHtml(finding.packageName)}</code></td>
-                        <td>${escapeHtml(finding.version)}</td>
-                        <td><span class="score-badge ${scoreClass}">${score}</span></td>
-                        <td><span class="badge ${escapeHtml(finding.scriptType)}">${escapeHtml(finding.scriptType)}</span></td>
-                        <td><code class="script-content">${escapeHtml(finding.scriptContent)}</code></td>
-                        <td>${new Date(finding.timestamp).toLocaleString()}</td>
-                    `;
-                    row.innerHTML = cells;
-
-                    if (score >= 10) {
-                        ultraTbody.appendChild(row.cloneNode(true));
-                        ultraCount++;
-                    }
-                    tbody.appendChild(row);
-                });
-
-                if (ultraCount === 0) {
-                    ultraTbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px;">No ultra suspect findings.</td></tr>';
-                }
-
-            } catch (error) {
-                console.error('Error loading findings:', error);
-                const errorMsg = '<tr><td colspan="6" style="text-align: center; padding: 20px; color: red;">Could not load findings.</td></tr>';
-                tbody.innerHTML = errorMsg;
-                ultraTbody.innerHTML = errorMsg;
-            }
-        }
-
-        async function loadPendingTasks() {
-            const tbody = document.querySelector('#pending-tasks-table tbody');
-            try {
-                const response = await fetch('pending-db.json');
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                const tasks = await response.json();
-
-                if (tasks.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; padding: 20px;">No pending tasks.</td></tr>';
-                    return;
-                }
-
-                tbody.innerHTML = '';
-
-                tasks.forEach(task => {
-                    const row = document.createElement('tr');
-                    
-                    const packageNameCell = document.createElement('td');
-                    packageNameCell.innerHTML = `<code>${escapeHtml(task.packageName)}</code>`;
-                    
-                    const versionCell = document.createElement('td');
-                    versionCell.textContent = task.version;
-                    
-                    const timestampCell = document.createElement('td');
-                    timestampCell.textContent = new Date(task.timestamp).toLocaleString();
-                    
-                    row.appendChild(packageNameCell);
-                    row.appendChild(versionCell);
-                    row.appendChild(timestampCell);
-                    
-                    tbody.appendChild(row);
-                });
-
-            } catch (error) {
-                console.error('Error loading pending tasks:', error);
-                tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; padding: 20px; color: red;">Could not load pending tasks.</td></tr>';
-            }
-        }
-
-        function escapeHtml(unsafe) {
-            if (unsafe === null || unsafe === undefined) return '';
-            return unsafe
-                .toString()
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            loadFindings();
-            loadPendingTasks();
-        });
-    </script>
 </body>
 </html>

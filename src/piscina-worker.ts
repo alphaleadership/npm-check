@@ -81,8 +81,32 @@ function pickLatestAndPreviousVersions(doc: Packument): {
     .filter((v) => isLikelyVersionKey(v))
     .sort((a, b) => semver.compare(b, a) ?? 0);
 
-  const latest = sortedVersions[0] || null;
-  const previous = sortedVersions[1] || null;
+  // Prefer the dist-tags "latest" when it exists and is a known version.
+  const distTags = (doc as { "dist-tags"?: Record<string, string> })["dist-tags"];
+  const tagLatest = distTags?.latest;
+  const latest =
+    tagLatest && versions[tagLatest] ? tagLatest : sortedVersions[0] || null;
+
+  // Precise diff: the "previous" version is the one published immediately
+  // before `latest` (by publish date in packument.time), falling back to the
+  // second-highest semver when dates are missing.
+  const timeRecord =
+    doc.time && typeof doc.time === "object"
+      ? (doc.time as Record<string, string>)
+      : null;
+
+  let previous: string | null = null;
+  if (latest && timeRecord) {
+    const latestDate = timeRecord[latest];
+    const candidates = versionKeys
+      .filter((v) => isLikelyVersionKey(v) && v !== latest && timeRecord[v])
+      .filter((v) => !latestDate || timeRecord[v] < latestDate)
+      .sort((a, b) => (timeRecord[b] ?? "").localeCompare(timeRecord[a] ?? ""));
+    previous = candidates[0] ?? null;
+  }
+  if (!previous) {
+    previous = sortedVersions.find((v) => v !== latest) ?? null;
+  }
 
   return { latest, previous };
 }
